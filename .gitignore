@@ -1,43 +1,25 @@
-# Node.js
+# Node.js / Playwright
 node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-package-lock.json
-pnpm-lock.yaml
-yarn.lock
+.playwright/
+playwright-report/
+test-results/
+coverage/
 
 # Logs
-logs
 *.log
 npm-debug.log*
 yarn-debug.log*
-pnpm-debug.log*
-
-# Editor directories and files
-.vscode/
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+yarn-error.log*
 
 # OS files
 .DS_Store
 Thumbs.db
 
-# Playwright test artifacts
-test-results/
-playwright-report/
+# Editor settings
+.vscode/
+.idea/
 
-# Build output
-dist/
-build/
-
-# Temporary files
-*.tmp
-*.temp
-*.bak
-*.orig
+# Environment files
+.env
+.env.local
+.env.*.local
