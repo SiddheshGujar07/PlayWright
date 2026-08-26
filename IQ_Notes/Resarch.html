@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Async IQ Notes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+            color: #222;
+        }
+        h1, h2 {
+            color: #174a7c;
+        }
+        section {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        code, pre {
+            background: #f4f4f4;
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+        pre {
+            padding: 12px;
+            overflow-x: auto;
+        }
+        .note {
+            background: #fff8dc;
+            padding: 10px;
+            border-left: 4px solid #e0b000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>JavaScript Asynchronous Programming - IQ Notes</h1>
+
+    <p>
+        Asynchronous JavaScript allows tasks such as API calls, timers, file operations,
+        and browser automation actions to run without blocking the entire program.
+    </p>
+
+    <section>
+        <h2>1. async</h2>
+
+        <p>
+            The <code>async</code> keyword is used before a function to make it asynchronous.
+            An async function always returns a <code>Promise</code>.
+        </p>
+
+        <pre><code>async function sayHello() {
+    return "Hello, QA!";
+}
+
+sayHello().then(function (message) {
+    console.log(message);
+});</code></pre>
+
+        <p><strong>Output:</strong></p>
+        <pre><code>Hello, QA!</code></pre>
+
+        <ul>
+            <li>An async function returns a Promise automatically.</li>
+            <li>A normal returned value becomes a fulfilled Promise.</li>
+            <li>An error inside the function becomes a rejected Promise.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>2. await</h2>
+
+        <p>
+            The <code>await</code> keyword pauses execution inside an async function until
+            a Promise is settled. It makes asynchronous code easier to read.
+        </p>
+
+        <pre><code>async function getStatus() {
+    let status = await Promise.resolve(200);
+    console.log("Status code:", status);
+}
+
+getStatus();</code></pre>
+
+        <p><strong>Output:</strong></p>
+        <pre><code>Status code: 200</code></pre>
+
+        <div class="note">
+            <strong>Important:</strong> <code>await</code> can normally be used inside an
+            <code>async</code> function. It does not block the whole JavaScript program;
+            it only pauses that async function.
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Promise.all()</h2>
+
+        <p>
+            <code>Promise.all()</code> runs multiple Promises concurrently and waits until
+            all of them are fulfilled.
+        </p>
+
+        <pre><code>async function runTests() {
+    const results = await Promise.all([
+        Promise.resolve("Login test passed"),
+        Promise.resolve("Search test passed"),
+        Promise.resolve("Logout test passed")
+    ]);
+
+    console.log(results);
+}
+
+runTests();</code></pre>
+
+        <p><strong>Output:</strong></p>
+        <pre><code>[
+  "Login test passed",
+  "Search test passed",
+  "Logout test passed"
+]</code></pre>
+
+        <ul>
+            <li>Returns results in the same order as the input Promises.</li>
+            <li>Rejects immediately if any Promise rejects.</li>
+            <li>Useful when all tasks are required to complete successfully.</li>
+        </ul>
+
+        <pre><code>try {
+    const responses = await Promise.all([
+        fetch("/users"),
+        fetch("/products")
+    ]);
+} catch (error) {
+    console.log("At least one request failed");
+}</code></pre>
+    </section>
+
+    <section>
+        <h2>4. Promise.race()</h2>
+
+        <p>
+            <code>Promise.race()</code> settles as soon as the first Promise settles.
+            The first Promise may be fulfilled or rejected.
+        </p>
+
+        <pre><code>const fast = new Promise(resolve => {
+    setTimeout(() => resolve("Fast task completed"), 1000);
+});
+
+const slow = new Promise(resolve => {
+    setTimeout(() => resolve("Slow task completed"), 3000);
+});
+
+Promise.race([fast, slow]).then(result => {
+    console.log(result);
+});</code></pre>
+
+        <p><strong>Output after one second:</strong></p>
+        <pre><code>Fast task completed</code></pre>
+
+        <p>
+            A common use is implementing a timeout:
+        </p>
+
+        <pre><code>function timeout(ms) {
+    return new Promise((_, reject) => {
+        setTimeout(() => reject("Request timed out"), ms);
+    });
+}
+
+Promise.race([
+    fetch("/api/data"),
+    timeout(5000)
+])
+.then(response => console.log(response))
+.catch(error => console.log(error));</code></pre>
+    </section>
+
+    <section>
+        <h2>5. new Promise</h2>
+
+        <p>
+            <code>new Promise()</code> creates a Promise manually. Its executor function
+            receives two functions:
+        </p>
+
+        <ul>
+            <li><code>resolve()</code> indicates success.</li>
+            <li><code>reject()</code> indicates failure.</li>
+        </ul>
+
+        <pre><code>const myPromise = new Promise((resolve, reject) => {
+    const success = true;
+
+    if (success) {
+        resolve("Operation successful");
+    } else {
+        reject("Operation failed");
+    }
+});
+
+myPromise
+    .then(result => console.log(result))
+    .catch(error => console.log(error));</code></pre>
+
+        <p><strong>Output:</strong></p>
+        <pre><code>Operation successful</code></pre>
+
+        <p>
+            Promises have three states:
+        </p>
+
+        <ol>
+            <li><strong>Pending:</strong> operation is still running.</li>
+            <li><strong>Fulfilled:</strong> operation completed successfully.</li>
+            <li><strong>Rejected:</strong> operation failed.</li>
+        </ol>
+
+        <div class="note">
+            Avoid creating a new Promise when an existing Promise-based API already provides
+            the required functionality.
+        </div>
+    </section>
+
+    <section>
+        <h2>6. Callback</h2>
+
+        <p>
+            A callback is a function passed as an argument to another function. It is called
+            after an operation completes or when an event occurs.
+        </p>
+
+        <pre><code>function greetUser(name, callback) {
+    console.log("Hello, " + name);
+    callback();
+}
+
+greetUser("QA Engineer", function () {
+    console.log("Callback executed");
+});</code></pre>
+
+        <p><strong>Output:</strong></p>
+        <pre><code>Hello, QA Engineer
+Callback executed</code></pre>
+
+        <h3>Asynchronous callback example</h3>
+
+        <pre><code>setTimeout(function () {
+    console.log("This runs after two seconds");
+}, 2000);</code></pre>
+
+        <p>
+            Too many nested callbacks can create difficult-to-read code, commonly called
+            <strong>callback hell</strong>. Promises and async/await help solve this problem.
+        </p>
+    </section>
+
+    <section>
+        <h2>Execution Order Example</h2>
+
+        <pre><code>console.log("A");
+
+async function test() {
+    console.log("B");
+    await Promise.resolve();
+    console.log("C");
+}
+
+test();
+console.log("D");</code></pre>
+
+        <p><strong>Output:</strong></p>
+        <pre><code>A
+B
+D
+C</code></pre>
+
+        <p>
+            <code>A</code> and <code>B</code> execute first. When JavaScript reaches
+            <code>await</code>, the remaining code in the async function is postponed.
+            Therefore, <code>D</code> prints before <code>C</code>.
+        </p>
+    </section>
+
+    <section>
+        <h2>Comparison Summary</h2>
+
+        <table border="1" cellpadding="8" cellspacing="0">
+            <tr>
+                <th>Keyword / Method</th>
+                <th>Purpose</th>
+            </tr>
+            <tr>
+                <td>async</td>
+                <td>Makes a function return a Promise.</td>
+            </tr>
+            <tr>
+                <td>await</td>
+                <td>Waits for a Promise inside an async function.</td>
+            </tr>
+            <tr>
+                <td>Promise.all()</td>
+                <td>Waits for all Promises; rejects if one fails.</td>
+            </tr>
+            <tr>
+                <td>Promise.race()</td>
+                <td>Uses the first Promise that settles.</td>
+            </tr>
+            <tr>
+                <td>new Promise()</td>
+                <td>Creates a Promise manually.</td>
+            </tr>
+            <tr>
+                <td>Callback</td>
+                <td>Function passed to another function for later execution.</td>
+            </tr>
+        </table>
+    </section>
+
+</body>
+</html>
