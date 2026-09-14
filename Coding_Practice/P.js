@@ -1,4 +1,6 @@
-sayHi();
-const sayHi = function() {
-  console.log("Hi");
-};
+
+
+let value = [1, 2, 3];
+
+console.log(Array.isArray(value));
+

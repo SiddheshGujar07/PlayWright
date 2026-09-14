@@ -1,0 +1,10 @@
+interface TestConfig{
+
+browser:string,
+
+
+
+
+
+
+}

@@ -1,0 +1,41 @@
+class TestCase {
+
+#status="not run";
+static #count=0;
+
+constructor(name)
+{
+
+this.name=name;
+TestCase.#count++;
+
+}
+
+run(pass)
+{
+    this.#status=pass?"pass":"fail";
+
+}
+
+ getStatus() { return this.#status; }
+
+ static getCount() { return TestCase.#count; }
+
+ static setCount(v)
+ {
+
+TestCase.#count=v;
+
+ }
+
+
+
+}
+
+let tc=new TestCase("login");
+tc.run(true);
+console.log(tc.getStatus());
+new TestCase("login");
+new TestCase("login");
+new TestCase("login");
+console.log(TestCase.getCount());
